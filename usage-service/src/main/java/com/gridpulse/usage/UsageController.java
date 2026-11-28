@@ -1,0 +1,6 @@
+package com.gridpulse.usage;
+import org.springframework.web.bind.annotation.*; import org.springframework.web.client.RestClient; import java.util.*;
+@RestController @RequestMapping("/api/usage") public class UsageController { private final RestClient meter=RestClient.create("http://localhost:8082"); private final RestClient alert=RestClient.create("http://localhost:8084");
+ @GetMapping("/{meterId}/report") public Map<String,Object> report(@PathVariable String meterId){ List<Map> rows=meter.get().uri("/api/meters/"+meterId+"/readings").retrieve().body(List.class); if(rows==null||rows.isEmpty())return Map.of("meterId",meterId,"readingCount",0,"consumptionKwh",0,"message","No readings found"); double first=num(rows.get(0).get("readingKwh")),last=num(rows.get(rows.size()-1).get("readingKwh")); double used=Math.max(0,last-first); Map result=alert.post().uri("/api/alerts/check").body(Map.of("meterId",meterId,"consumptionKwh",used,"thresholdKwh",100.0)).retrieve().body(Map.class); return Map.of("meterId",meterId,"readingCount",rows.size(),"firstReadingKwh",first,"latestReadingKwh",last,"consumptionKwh",used,"alertCheck",result==null?Map.of():result); }
+ private double num(Object o){return o instanceof Number?((Number)o).doubleValue():0.0;}
+}

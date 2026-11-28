@@ -1,0 +1,3 @@
+package com.gridpulse.meter;
+import jakarta.persistence.*; import java.time.Instant;
+@Entity public class MeterReading { @Id @GeneratedValue(strategy=GenerationType.IDENTITY) private Long id; private String meterId; private String customerId; private double readingKwh; private Instant recordedAt=Instant.now(); public Long getId(){return id;} public String getMeterId(){return meterId;} public void setMeterId(String v){meterId=v;} public String getCustomerId(){return customerId;} public void setCustomerId(String v){customerId=v;} public double getReadingKwh(){return readingKwh;} public void setReadingKwh(double v){readingKwh=v;} public Instant getRecordedAt(){return recordedAt;} public void setRecordedAt(Instant v){recordedAt=v;} }
